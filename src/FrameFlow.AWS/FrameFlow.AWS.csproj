@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>FrameFlow.AWS</RootNamespace>
+    <AssemblyName>FrameFlow.AWS</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\FrameFlow.Core\FrameFlow.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="AWSSDK.BedrockRuntime" Version="3.7.400" />
+    <PackageReference Include="AWSSDK.Rekognition" Version="3.7.400" />
+    <PackageReference Include="AWSSDK.S3" Version="3.7.400" />
+    <PackageReference Include="AWSSDK.CloudFront" Version="3.7.400" />
+    <!-- NOTE: the NuGet package ID is AWSSDK.Extensions.NETCore.Setup; the
+         namespaces it provides are Amazon.Extensions.NETCore.Setup. -->
+    <PackageReference Include="AWSSDK.Extensions.NETCore.Setup" Version="3.7.400" />
+    <!-- Magick.NET is used only to resize the fixed-4x Stability upscale
+         output down to the exact scale the caller asked for (2x or 4x).
+         See the note on BedrockService.ResizeToScale. -->
+    <PackageReference Include="Magick.NET-Q16-AnyCPU" Version="13.10.0" />
+  </ItemGroup>
+
+</Project>

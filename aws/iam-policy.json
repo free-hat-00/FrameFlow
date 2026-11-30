@@ -1,0 +1,65 @@
+{
+  "Statement": [
+    {
+      "Action": [
+        "bedrock:InvokeModel"
+      ],
+      "Effect": "Allow",
+      "Resource": [
+        "arn:aws:bedrock:us-east-2::foundation-model/stability.stable-image-remove-background-v1:0",
+        "arn:aws:bedrock:us-east-2::foundation-model/stability.stable-conservative-upscale-v1:0",
+        "arn:aws:bedrock:us-east-2::foundation-model/stability.stable-creative-upscale-v1:0",
+        "arn:aws:bedrock:us-east-2::foundation-model/stability.stable-fast-upscale-v1:0",
+        "arn:aws:bedrock:us-east-2::foundation-model/stability.stable-image-inpaint-v1:0",
+        "arn:aws:bedrock:us-east-2:628223674277:inference-profile/us.stability.stable-image-remove-background-v1:0",
+        "arn:aws:bedrock:us-east-2:628223674277:inference-profile/us.stability.stable-conservative-upscale-v1:0",
+        "arn:aws:bedrock:us-east-2:628223674277:inference-profile/us.stability.stable-creative-upscale-v1:0",
+        "arn:aws:bedrock:us-east-2:628223674277:inference-profile/us.stability.stable-fast-upscale-v1:0",
+        "arn:aws:bedrock:us-east-2:628223674277:inference-profile/us.stability.stable-image-inpaint-v1:0",
+        "arn:aws:bedrock:us-east-2:628223674277:inference-profile/us.stability.stable-image-erase-object-v1:0"
+      ],
+      "Sid": "FrameFlowBedrockStabilityModels"
+    },
+    {
+      "Action": [
+        "rekognition:DetectLabels",
+        "rekognition:DetectObjects"
+      ],
+      "Effect": "Allow",
+      "Resource": "*",
+      "Sid": "FrameFlowRekognitionDetect"
+    },
+    {
+      "Action": [
+        "s3:ListBucket"
+      ],
+      "Effect": "Allow",
+      "Resource": [
+        "arn:aws:s3:::YOUR-BUCKET-NAME"
+      ],
+      "Sid": "FrameFlowS3ListBucket"
+    },
+    {
+      "Action": [
+        "s3:GetObject",
+        "s3:PutObject",
+        "s3:DeleteObject"
+      ],
+      "Effect": "Allow",
+      "Resource": [
+        "arn:aws:s3:::YOUR-BUCKET-NAME/*"
+      ],
+      "Sid": "FrameFlowS3Objects"
+    },
+    {
+      "Action": [
+        "cloudfront:GetDistribution",
+        "cloudfront:ListDistributions"
+      ],
+      "Effect": "Allow",
+      "Resource": "*",
+      "Sid": "FrameFlowCloudFrontReadOnly"
+    }
+  ],
+  "Version": "2012-10-17"
+}

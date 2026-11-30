@@ -1,0 +1,50 @@
+<controls:MetroWindow x:Class="FrameFlow.App.Views.AwsSettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="http://metro.mahapps.com/winfx/xaml/controls"
+        Title="AWS Settings" Width="520" Height="560"
+        WindowStartupLocation="CenterOwner" ResizeMode="CanResize">
+    <ScrollViewer Margin="16">
+        <StackPanel>
+            <TextBlock Text="AWS Settings" FontWeight="Bold" FontSize="16" Margin="0,0,0,4" />
+            <TextBlock Text="Credentials are never stored in this app. Authentication uses the AWS SDK chain with the profile below (e.g. your local AWS CLI profile)."
+                       TextWrapping="Wrap" FontSize="11" Opacity="0.8" Margin="0,0,0,12" />
+
+            <TextBlock Text="Region" FontWeight="Bold" />
+            <ComboBox ItemsSource="{Binding Regions}" SelectedItem="{Binding Region}" Margin="0,2,0,8" />
+
+            <TextBlock Text="AWS profile" FontWeight="Bold" />
+            <TextBox Text="{Binding Profile}" Margin="0,2,0,8" ToolTip="AWS CLI / SDK profile name (default: ems)" />
+
+            <TextBlock Text="S3 bucket" FontWeight="Bold" />
+            <TextBox Text="{Binding S3Bucket, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,0,8" />
+
+            <TextBlock Text="S3 key prefix" FontWeight="Bold" />
+            <TextBox Text="{Binding S3KeyPrefix, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,0,8" />
+
+            <TextBlock Text="CloudFront domain" FontWeight="Bold" />
+            <TextBox Text="{Binding CloudFrontDomain, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,0,8"
+                     ToolTip="e.g. d1234.cloudfront.net — leave blank to use the S3 URL" />
+
+            <TextBlock Text="Bedrock upscale model ID" FontWeight="Bold" />
+            <TextBox Text="{Binding UpscaleModelId, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,0,8" />
+
+            <TextBlock Text="Bedrock remove-background model ID" FontWeight="Bold" />
+            <TextBox Text="{Binding RemoveBackgroundModelId, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,0,8" />
+
+            <CheckBox Content="Auto-sync library to S3" IsChecked="{Binding AutoSyncEnabled}" Margin="0,0,0,8" />
+
+            <TextBlock Text="Library folder" FontWeight="Bold" />
+            <DockPanel Margin="0,2,0,12">
+                <Button Content="Browse…" Command="{Binding BrowseLibraryFolderCommand}" DockPanel.Dock="Right" Margin="4,0,0,0" />
+                <TextBox Text="{Binding LibraryFolder, UpdateSourceTrigger=PropertyChanged}" />
+            </DockPanel>
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Reset defaults" Command="{Binding ResetDefaultsCommand}" Margin="0,0,8,0" />
+                <Button Content="Cancel" Command="{Binding CancelCommand}" Margin="0,0,8,0" />
+                <Button Content="Save" Command="{Binding SaveCommand}" Style="{DynamicResource MahApps.Styles.Button.Accent}" />
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</controls:MetroWindow>

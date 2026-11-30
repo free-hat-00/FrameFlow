@@ -1,0 +1,12 @@
+C:\Users\cerberus\Documents\GitHub\FrameFlow\src\FrameFlow.Core\obj\Release\net8.0-windows\FrameFlow.Core.csproj.AssemblyReference.cache
+C:\Users\cerberus\Documents\GitHub\FrameFlow\src\FrameFlow.Core\obj\Release\net8.0-windows\FrameFlow.Core.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\cerberus\Documents\GitHub\FrameFlow\src\FrameFlow.Core\obj\Release\net8.0-windows\FrameFlow.Core.AssemblyInfoInputs.cache
+C:\Users\cerberus\Documents\GitHub\FrameFlow\src\FrameFlow.Core\obj\Release\net8.0-windows\FrameFlow.Core.AssemblyInfo.cs
+C:\Users\cerberus\Documents\GitHub\FrameFlow\src\FrameFlow.Core\obj\Release\net8.0-windows\FrameFlow.Core.csproj.CoreCompileInputs.cache
+C:\Users\cerberus\Documents\GitHub\FrameFlow\src\FrameFlow.Core\bin\Release\net8.0-windows\FrameFlow.Core.deps.json
+C:\Users\cerberus\Documents\GitHub\FrameFlow\src\FrameFlow.Core\bin\Release\net8.0-windows\FrameFlow.Core.dll
+C:\Users\cerberus\Documents\GitHub\FrameFlow\src\FrameFlow.Core\bin\Release\net8.0-windows\FrameFlow.Core.pdb
+C:\Users\cerberus\Documents\GitHub\FrameFlow\src\FrameFlow.Core\obj\Release\net8.0-windows\FrameFlow.Core.dll
+C:\Users\cerberus\Documents\GitHub\FrameFlow\src\FrameFlow.Core\obj\Release\net8.0-windows\refint\FrameFlow.Core.dll
+C:\Users\cerberus\Documents\GitHub\FrameFlow\src\FrameFlow.Core\obj\Release\net8.0-windows\FrameFlow.Core.pdb
+C:\Users\cerberus\Documents\GitHub\FrameFlow\src\FrameFlow.Core\obj\Release\net8.0-windows\ref\FrameFlow.Core.dll
