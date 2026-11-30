@@ -11,16 +11,25 @@ namespace FrameFlow.AWS;
 public class S3Service : IS3Service
 {
     private readonly AwsSettings _settings;
-    private readonly AmazonS3Client _client;
+    // Client is created LAZILY on the first AWS call, never in the
+    // constructor: creating it eagerly crashed the whole app at startup
+    // (NullReferenceException inside AWSOptions.CreateServiceClient) when
+    // the AWS profile could not be resolved, even for offline editing.
+    private readonly Lazy<AmazonS3Client> _client;
 
-    /// <summary>Creates the service, building its S3 client from <paramref name="settings"/>.</summary>
+    /// <summary>Creates the service. The S3 client is built lazily on first use.</summary>
     public S3Service(AwsSettings settings)
-        : this(settings, AwsServiceFactory.CreateS3(settings))
+        : this(settings, new Lazy<AmazonS3Client>(() => AwsServiceFactory.CreateS3(settings)))
     {
     }
 
     /// <summary>Creates the service with an explicit client (dependency injection / tests).</summary>
     public S3Service(AwsSettings settings, AmazonS3Client client)
+        : this(settings, new Lazy<AmazonS3Client>(() => client ?? throw new ArgumentNullException(nameof(client))))
+    {
+    }
+
+    private S3Service(AwsSettings settings, Lazy<AmazonS3Client> client)
     {
         _settings = settings ?? throw new ArgumentNullException(nameof(settings));
         _client = client ?? throw new ArgumentNullException(nameof(client));
@@ -47,7 +56,7 @@ public class S3Service : IS3Service
                         Prefix = prefix ?? string.Empty,
                         ContinuationToken = tokenForPage,
                     };
-                    return await _client.ListObjectsV2Async(request, token).ConfigureAwait(false);
+                    return await _client.Value.ListObjectsV2Async(request, token).ConfigureAwait(false);
                 }, ct).ConfigureAwait(false);
 
                 results.AddRange(response.S3Objects.Select(obj =>
@@ -109,7 +118,7 @@ public class S3Service : IS3Service
                         request.Metadata.Add(pair.Key, pair.Value);
                 }
 
-                await _client.PutObjectAsync(request, token).ConfigureAwait(false);
+                await _client.Value.PutObjectAsync(request, token).ConfigureAwait(false);
                 return true;
             }, ct).ConfigureAwait(false);
         }
@@ -163,7 +172,7 @@ public class S3Service : IS3Service
                     BucketName = bucket,
                     Key = key,
                 };
-                return await _client.GetObjectAsync(request, token).ConfigureAwait(false);
+                return await _client.Value.GetObjectAsync(request, token).ConfigureAwait(false);
             }, ct).ConfigureAwait(false))
             {
                 await response.ResponseStream.CopyToAsync(memory, ct).ConfigureAwait(false);

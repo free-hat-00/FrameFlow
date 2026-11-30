@@ -13,3 +13,4 @@ C:\Users\cerberus\Documents\GitHub\FrameFlow\src\FrameFlow.AWS\obj\Release\net8.
 C:\Users\cerberus\Documents\GitHub\FrameFlow\src\FrameFlow.AWS\obj\Release\net8.0-windows\refint\FrameFlow.AWS.dll
 C:\Users\cerberus\Documents\GitHub\FrameFlow\src\FrameFlow.AWS\obj\Release\net8.0-windows\FrameFlow.AWS.pdb
 C:\Users\cerberus\Documents\GitHub\FrameFlow\src\FrameFlow.AWS\obj\Release\net8.0-windows\ref\FrameFlow.AWS.dll
+C:\Users\cerberus\Documents\GitHub\FrameFlow\src\FrameFlow.AWS\obj\Release\net8.0-windows\FrameFlow.AWS.sourcelink.json

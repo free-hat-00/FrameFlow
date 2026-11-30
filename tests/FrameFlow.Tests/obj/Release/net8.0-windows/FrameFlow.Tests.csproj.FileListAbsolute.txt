@@ -119,3 +119,4 @@ C:\Users\cerberus\Documents\GitHub\FrameFlow\tests\FrameFlow.Tests\obj\Release\n
 C:\Users\cerberus\Documents\GitHub\FrameFlow\tests\FrameFlow.Tests\obj\Release\net8.0-windows\FrameFlow.Tests.pdb
 C:\Users\cerberus\Documents\GitHub\FrameFlow\tests\FrameFlow.Tests\obj\Release\net8.0-windows\FrameFlow.Tests.genruntimeconfig.cache
 C:\Users\cerberus\Documents\GitHub\FrameFlow\tests\FrameFlow.Tests\obj\Release\net8.0-windows\ref\FrameFlow.Tests.dll
+C:\Users\cerberus\Documents\GitHub\FrameFlow\tests\FrameFlow.Tests\obj\Release\net8.0-windows\FrameFlow.Tests.sourcelink.json

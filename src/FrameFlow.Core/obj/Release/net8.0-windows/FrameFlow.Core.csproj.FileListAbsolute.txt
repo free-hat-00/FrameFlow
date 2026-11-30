@@ -10,3 +10,4 @@ C:\Users\cerberus\Documents\GitHub\FrameFlow\src\FrameFlow.Core\obj\Release\net8
 C:\Users\cerberus\Documents\GitHub\FrameFlow\src\FrameFlow.Core\obj\Release\net8.0-windows\refint\FrameFlow.Core.dll
 C:\Users\cerberus\Documents\GitHub\FrameFlow\src\FrameFlow.Core\obj\Release\net8.0-windows\FrameFlow.Core.pdb
 C:\Users\cerberus\Documents\GitHub\FrameFlow\src\FrameFlow.Core\obj\Release\net8.0-windows\ref\FrameFlow.Core.dll
+C:\Users\cerberus\Documents\GitHub\FrameFlow\src\FrameFlow.Core\obj\Release\net8.0-windows\FrameFlow.Core.sourcelink.json

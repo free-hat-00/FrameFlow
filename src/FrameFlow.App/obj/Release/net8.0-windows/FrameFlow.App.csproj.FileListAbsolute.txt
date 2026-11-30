@@ -84,3 +84,4 @@ C:\Users\cerberus\Documents\GitHub\FrameFlow\src\FrameFlow.App\obj\Release\net8.
 C:\Users\cerberus\Documents\GitHub\FrameFlow\src\FrameFlow.App\obj\Release\net8.0-windows\FrameFlow.pdb
 C:\Users\cerberus\Documents\GitHub\FrameFlow\src\FrameFlow.App\obj\Release\net8.0-windows\FrameFlow.App.genruntimeconfig.cache
 C:\Users\cerberus\Documents\GitHub\FrameFlow\src\FrameFlow.App\obj\Release\net8.0-windows\ref\FrameFlow.dll
+C:\Users\cerberus\Documents\GitHub\FrameFlow\src\FrameFlow.App\obj\Release\net8.0-windows\FrameFlow.App.sourcelink.json

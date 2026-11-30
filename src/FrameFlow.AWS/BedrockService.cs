@@ -21,16 +21,25 @@ namespace FrameFlow.AWS;
 public class BedrockService : IBedrockService
 {
     private readonly AwsSettings _settings;
-    private readonly AmazonBedrockRuntimeClient _client;
+    // Client is created LAZILY on the first AWS call, never in the
+    // constructor: creating it eagerly crashed the whole app at startup
+    // (NullReferenceException inside AWSOptions.CreateServiceClient) when
+    // the AWS profile could not be resolved, even for offline editing.
+    private readonly Lazy<AmazonBedrockRuntimeClient> _client;
 
-    /// <summary>Creates the service, building its Bedrock client from <paramref name="settings"/>.</summary>
+    /// <summary>Creates the service. The Bedrock client is built lazily on first use.</summary>
     public BedrockService(AwsSettings settings)
-        : this(settings, AwsServiceFactory.CreateBedrock(settings))
+        : this(settings, new Lazy<AmazonBedrockRuntimeClient>(() => AwsServiceFactory.CreateBedrock(settings)))
     {
     }
 
     /// <summary>Creates the service with an explicit client (dependency injection / tests).</summary>
     public BedrockService(AwsSettings settings, AmazonBedrockRuntimeClient client)
+        : this(settings, new Lazy<AmazonBedrockRuntimeClient>(() => client ?? throw new ArgumentNullException(nameof(client))))
+    {
+    }
+
+    private BedrockService(AwsSettings settings, Lazy<AmazonBedrockRuntimeClient> client)
     {
         _settings = settings ?? throw new ArgumentNullException(nameof(settings));
         _client = client ?? throw new ArgumentNullException(nameof(client));
@@ -128,7 +137,7 @@ public class BedrockService : IBedrockService
                 Body = new MemoryStream(Encoding.UTF8.GetBytes(requestJson)),
             };
 
-            var response = await _client.InvokeModelAsync(request, token).ConfigureAwait(false);
+            var response = await _client.Value.InvokeModelAsync(request, token).ConfigureAwait(false);
             using var reader = new StreamReader(response.Body, Encoding.UTF8);
             return await reader.ReadToEndAsync(token).ConfigureAwait(false);
         }, ct).ConfigureAwait(false);

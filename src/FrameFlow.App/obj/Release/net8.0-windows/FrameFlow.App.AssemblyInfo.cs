@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("FrameFlow")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Release")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+3d7851fa12f7edb988edc989a1278c74b07bbdc4")]
 [assembly: System.Reflection.AssemblyProductAttribute("FrameFlow")]
 [assembly: System.Reflection.AssemblyTitleAttribute("FrameFlow")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

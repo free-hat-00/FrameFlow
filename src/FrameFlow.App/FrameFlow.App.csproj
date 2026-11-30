@@ -18,6 +18,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Resource Include="Assets\frameflow-icon.png" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="MahApps.Metro" Version="2.4.10" />
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
     <PackageReference Include="Microsoft.Extensions.Hosting" Version="8.0.0" />

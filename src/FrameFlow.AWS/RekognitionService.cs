@@ -13,16 +13,25 @@ public class RekognitionService : IRekognitionService
     private const float MinConfidence = 50f;
 
     private readonly AwsSettings _settings;
-    private readonly AmazonRekognitionClient _client;
+    // Client is created LAZILY on the first AWS call, never in the
+    // constructor: creating it eagerly crashed the whole app at startup
+    // (NullReferenceException inside AWSOptions.CreateServiceClient) when
+    // the AWS profile could not be resolved, even for offline editing.
+    private readonly Lazy<AmazonRekognitionClient> _client;
 
-    /// <summary>Creates the service, building its Rekognition client from <paramref name="settings"/>.</summary>
+    /// <summary>Creates the service. The Rekognition client is built lazily on first use.</summary>
     public RekognitionService(AwsSettings settings)
-        : this(settings, AwsServiceFactory.CreateRekognition(settings))
+        : this(settings, new Lazy<AmazonRekognitionClient>(() => AwsServiceFactory.CreateRekognition(settings)))
     {
     }
 
     /// <summary>Creates the service with an explicit client (dependency injection / tests).</summary>
     public RekognitionService(AwsSettings settings, AmazonRekognitionClient client)
+        : this(settings, new Lazy<AmazonRekognitionClient>(() => client ?? throw new ArgumentNullException(nameof(client))))
+    {
+    }
+
+    private RekognitionService(AwsSettings settings, Lazy<AmazonRekognitionClient> client)
     {
         _settings = settings ?? throw new ArgumentNullException(nameof(settings));
         _client = client ?? throw new ArgumentNullException(nameof(client));
@@ -43,7 +52,7 @@ public class RekognitionService : IRekognitionService
                     MaxLabels = 20,
                     MinConfidence = MinConfidence,
                 };
-                return await _client.DetectLabelsAsync(request, token).ConfigureAwait(false);
+                return await _client.Value.DetectLabelsAsync(request, token).ConfigureAwait(false);
             }, ct).ConfigureAwait(false);
 
             return response.Labels
@@ -86,7 +95,7 @@ public class RekognitionService : IRekognitionService
                     MaxLabels = 20,
                     MinConfidence = MinConfidence,
                 };
-                return await _client.DetectLabelsAsync(request, token).ConfigureAwait(false);
+                return await _client.Value.DetectLabelsAsync(request, token).ConfigureAwait(false);
             }, ct).ConfigureAwait(false);
 
             // DetectLabels groups results by label; each label carries
