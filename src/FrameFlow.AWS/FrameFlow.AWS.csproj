@@ -14,13 +14,13 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="AWSSDK.BedrockRuntime" Version="3.7.400" />
-    <PackageReference Include="AWSSDK.Rekognition" Version="3.7.400" />
-    <PackageReference Include="AWSSDK.S3" Version="3.7.400" />
-    <PackageReference Include="AWSSDK.CloudFront" Version="3.7.400" />
+    <PackageReference Include="AWSSDK.BedrockRuntime" Version="3.7.514.21" />
+    <PackageReference Include="AWSSDK.Rekognition" Version="3.7.502.58" />
+    <PackageReference Include="AWSSDK.S3" Version="3.7.511.8" />
+    <PackageReference Include="AWSSDK.CloudFront" Version="3.7.510.21" />
     <!-- NOTE: the NuGet package ID is AWSSDK.Extensions.NETCore.Setup; the
          namespaces it provides are Amazon.Extensions.NETCore.Setup. -->
-    <PackageReference Include="AWSSDK.Extensions.NETCore.Setup" Version="3.7.400" />
+    <PackageReference Include="AWSSDK.Extensions.NETCore.Setup" Version="3.7.400.2" />
     <!-- Magick.NET is used only to resize the fixed-4x Stability upscale
          output down to the exact scale the caller asked for (2x or 4x).
          See the note on BedrockService.ResizeToScale. -->
