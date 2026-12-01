@@ -74,7 +74,7 @@ public class BedrockService : IBedrockService
         catch (Exception ex)
         {
             throw new AwsServiceException(
-                "Couldn't remove the background. The image service is busy or unavailable — try again in a moment.",
+                AwsErrorHints.Bedrock("remove the background", _settings, _settings.RemoveBackgroundModelId, ex),
                 ex);
         }
     }
@@ -115,7 +115,7 @@ public class BedrockService : IBedrockService
         catch (Exception ex)
         {
             throw new AwsServiceException(
-                "Couldn't upscale the image. The image service is busy or unavailable — try again in a moment.",
+                AwsErrorHints.Bedrock("upscale the image", _settings, _settings.UpscaleModelId, ex),
                 ex);
         }
     }

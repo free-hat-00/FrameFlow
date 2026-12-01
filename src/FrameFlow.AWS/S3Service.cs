@@ -79,7 +79,7 @@ public class S3Service : IS3Service
         catch (Exception ex)
         {
             throw new AwsServiceException(
-                $"Couldn't list the files in the S3 bucket '{bucket}'. Check the bucket name in AWS settings and try again.",
+                AwsErrorHints.S3($"list the files in the S3 bucket '{bucket}'", _settings, bucket, ex),
                 ex);
         }
     }
@@ -133,7 +133,7 @@ public class S3Service : IS3Service
         catch (Exception ex)
         {
             throw new AwsServiceException(
-                $"Couldn't upload '{key}' to the S3 bucket '{bucket}'. Check the bucket name in AWS settings and try again.",
+                AwsErrorHints.S3($"upload '{key}' to the S3 bucket '{bucket}'", _settings, bucket, ex),
                 ex);
         }
     }
@@ -192,7 +192,7 @@ public class S3Service : IS3Service
         catch (Exception ex)
         {
             throw new AwsServiceException(
-                $"Couldn't download '{key}' from the S3 bucket '{bucket}'. Check the bucket name in AWS settings and try again.",
+                AwsErrorHints.S3($"download '{key}' from the S3 bucket '{bucket}'", _settings, bucket, ex),
                 ex);
         }
     }

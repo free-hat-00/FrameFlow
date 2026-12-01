@@ -181,18 +181,23 @@ FrameFlow actually uses. This is a verified finding for this project:
 > FrameFlow uses **Stability AI models in us-east-2**; enable these in
 > Bedrock model access (us-east-2):
 >
-> | Purpose | Model ID |
+> | Purpose | Inference-profile ID (enter exactly this) |
 > |---|---|
-> | Remove background | `stability.stable-image-remove-background-v1:0` |
-> | Upscale (conservative, default) | `stability.stable-conservative-upscale-v1:0` |
-> | Upscale (creative) | `stability.stable-creative-upscale-v1:0` |
-> | Upscale (fast) | `stability.stable-fast-upscale-v1:0` |
-> | Inpaint / smart cutout | `stability.stable-image-inpaint-v1:0` |
+> | Remove background | `us.stability.stable-image-remove-background-v1:0` |
+> | Upscale (creative, default) | `us.stability.stable-creative-upscale-v1:0` |
+> | Upscale (conservative) | `us.stability.stable-conservative-upscale-v1:0` |
+> | Upscale (fast) | `us.stability.stable-fast-upscale-v1:0` |
+> | Inpaint / smart cutout | `us.stability.stable-image-inpaint-v1:0` |
+>
+> Enter the `us.stability.*` inference-profile IDs, NOT the `stability.*`
+> foundation-model IDs — Bedrock in us-east-2 rejects foundation-model IDs
+> with "on-demand throughput isn't supported".
 
 Bedrock calls go through Bedrock Runtime `InvokeModel` (PNG in / PNG out),
 with 3 retries and exponential backoff on throttling. Rekognition is used
-for `DetectLabels` and `DetectObjects` (smart cutout uses the largest
-detected object as the mask region).
+for `DetectLabels` (smart cutout uses the largest detected object's
+bounding box as the mask region); IAM needs only
+`rekognition:DetectLabels` — there is no `DetectObjects` action.
 
 ### IAM permissions
 
@@ -200,10 +205,12 @@ Attach the least-privilege policy in [aws/iam-policy.json](aws/iam-policy.json)
 to the IAM user/role behind the `ems` profile. **Replace
 `YOUR-BUCKET-NAME` with your real bucket name first.** It grants:
 
-- `bedrock:InvokeModel` — Stability models in us-east-2 only.
-- `rekognition:DetectLabels`, `rekognition:DetectObjects`.
-- `s3:GetObject`, `s3:PutObject`, `s3:ListBucket`, `s3:DeleteObject` —
-  scoped to your bucket only.
+- `bedrock:InvokeModel` — Stability models in us-east-2 only (foundation-model
+  and inference-profile ARNs).
+- `rekognition:DetectLabels` (only this — `rekognition:DetectObjects` does
+  not exist).
+- `s3:GetObject`, `s3:PutObject`, `s3:ListBucket`, `s3:DeleteObject`,
+  `s3:GetBucketLocation` — scoped to your bucket only.
 - `cloudfront:GetDistribution`, `cloudfront:ListDistributions` (read-only).
 - No `cloudfront:CreateInvalidation` — the app never invalidates.
 

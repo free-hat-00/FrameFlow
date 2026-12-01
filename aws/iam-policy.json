@@ -1,65 +1,65 @@
 {
+  "Version": "2012-10-17",
   "Statement": [
     {
+      "Sid": "FrameFlowBedrockStabilityModels",
+      "Effect": "Allow",
       "Action": [
         "bedrock:InvokeModel"
       ],
-      "Effect": "Allow",
       "Resource": [
         "arn:aws:bedrock:us-east-2::foundation-model/stability.stable-image-remove-background-v1:0",
         "arn:aws:bedrock:us-east-2::foundation-model/stability.stable-conservative-upscale-v1:0",
         "arn:aws:bedrock:us-east-2::foundation-model/stability.stable-creative-upscale-v1:0",
         "arn:aws:bedrock:us-east-2::foundation-model/stability.stable-fast-upscale-v1:0",
         "arn:aws:bedrock:us-east-2::foundation-model/stability.stable-image-inpaint-v1:0",
-        "arn:aws:bedrock:us-east-2:628223674277:inference-profile/us.stability.stable-image-remove-background-v1:0",
-        "arn:aws:bedrock:us-east-2:628223674277:inference-profile/us.stability.stable-conservative-upscale-v1:0",
-        "arn:aws:bedrock:us-east-2:628223674277:inference-profile/us.stability.stable-creative-upscale-v1:0",
-        "arn:aws:bedrock:us-east-2:628223674277:inference-profile/us.stability.stable-fast-upscale-v1:0",
-        "arn:aws:bedrock:us-east-2:628223674277:inference-profile/us.stability.stable-image-inpaint-v1:0",
-        "arn:aws:bedrock:us-east-2:628223674277:inference-profile/us.stability.stable-image-erase-object-v1:0"
-      ],
-      "Sid": "FrameFlowBedrockStabilityModels"
+        "arn:aws:bedrock:us-east-2:*:inference-profile/us.stability.stable-image-remove-background-v1:0",
+        "arn:aws:bedrock:us-east-2:*:inference-profile/us.stability.stable-conservative-upscale-v1:0",
+        "arn:aws:bedrock:us-east-2:*:inference-profile/us.stability.stable-creative-upscale-v1:0",
+        "arn:aws:bedrock:us-east-2:*:inference-profile/us.stability.stable-fast-upscale-v1:0",
+        "arn:aws:bedrock:us-east-2:*:inference-profile/us.stability.stable-image-inpaint-v1:0",
+        "arn:aws:bedrock:us-east-2:*:inference-profile/us.stability.stable-image-erase-object-v1:0"
+      ]
     },
     {
-      "Action": [
-        "rekognition:DetectLabels",
-        "rekognition:DetectObjects"
-      ],
+      "Sid": "FrameFlowRekognitionDetect",
       "Effect": "Allow",
-      "Resource": "*",
-      "Sid": "FrameFlowRekognitionDetect"
+      "Action": [
+        "rekognition:DetectLabels"
+      ],
+      "Resource": "*"
     },
     {
-      "Action": [
-        "s3:ListBucket"
-      ],
+      "Sid": "FrameFlowS3ListBucket",
       "Effect": "Allow",
+      "Action": [
+        "s3:ListBucket",
+        "s3:GetBucketLocation"
+      ],
       "Resource": [
         "arn:aws:s3:::YOUR-BUCKET-NAME"
-      ],
-      "Sid": "FrameFlowS3ListBucket"
+      ]
     },
     {
+      "Sid": "FrameFlowS3Objects",
+      "Effect": "Allow",
       "Action": [
         "s3:GetObject",
         "s3:PutObject",
         "s3:DeleteObject"
       ],
-      "Effect": "Allow",
       "Resource": [
         "arn:aws:s3:::YOUR-BUCKET-NAME/*"
-      ],
-      "Sid": "FrameFlowS3Objects"
+      ]
     },
     {
+      "Sid": "FrameFlowCloudFrontReadOnly",
+      "Effect": "Allow",
       "Action": [
         "cloudfront:GetDistribution",
         "cloudfront:ListDistributions"
       ],
-      "Effect": "Allow",
-      "Resource": "*",
-      "Sid": "FrameFlowCloudFrontReadOnly"
+      "Resource": "*"
     }
-  ],
-  "Version": "2012-10-17"
+  ]
 }

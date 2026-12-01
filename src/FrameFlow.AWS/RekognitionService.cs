@@ -71,7 +71,7 @@ public class RekognitionService : IRekognitionService
         catch (Exception ex)
         {
             throw new AwsServiceException(
-                "Couldn't analyse the image. The recognition service is busy or unavailable — try again in a moment.",
+                AwsErrorHints.Rekognition("analyse the image", _settings, ex),
                 ex);
         }
     }
@@ -132,7 +132,7 @@ public class RekognitionService : IRekognitionService
         catch (Exception ex)
         {
             throw new AwsServiceException(
-                "Couldn't find objects in the image. The recognition service is busy or unavailable — try again in a moment.",
+                AwsErrorHints.Rekognition("find objects in the image", _settings, ex),
                 ex);
         }
     }
