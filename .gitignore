@@ -1,0 +1,31 @@
+# Build outputs — never commit these; rebuild with `dotnet build FrameFlow.sln`
+[Bb]in/
+[Oo]bj/
+[Oo]ut/
+[Ll]og/
+publish/
+
+# Visual Studio / Rider
+.vs/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Test results and coverage
+TestResults/
+*.trx
+*.coverage
+*.coveragexml
+coverage*/
+
+# NuGet
+*.nupkg
+*.snupkg
+project.lock.json
+
+# OS
+.DS_Store
+Thumbs.db
+Desktop.ini
