@@ -74,9 +74,9 @@
                         <StackPanel>
                             <TextBlock Text="{Binding Key}" TextTrimming="CharacterEllipsis" MaxWidth="220" />
                             <TextBlock FontSize="10" Opacity="0.7">
-                                <Run Text="{Binding Size}" />
+                                <Run Text="{Binding Size, Mode=OneWay}" />
                                 <Run Text=" bytes · " />
-                                <Run Text="{Binding LastModified, StringFormat={}{0:g}}" />
+                                <Run Text="{Binding LastModified, StringFormat={}{0:g}, Mode=OneWay}" />
                             </TextBlock>
                         </StackPanel>
                     </DataTemplate>

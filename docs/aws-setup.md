@@ -41,12 +41,10 @@ resources).
 
 It grants:
 
-- `bedrock:InvokeModel` — Stability models in us-east-2 only (foundation-model
-  and inference-profile ARNs).
-- `rekognition:DetectLabels` (only this — `rekognition:DetectObjects` does
-  not exist).
-- `s3:GetObject`, `s3:PutObject`, `s3:ListBucket`, `s3:DeleteObject`,
-  `s3:GetBucketLocation` — scoped to your bucket only.
+- `bedrock:InvokeModel` — Stability models in us-east-2 only.
+- `rekognition:DetectLabels`, `rekognition:DetectObjects`.
+- `s3:GetObject`, `s3:PutObject`, `s3:ListBucket`, `s3:DeleteObject` —
+  scoped to your bucket only.
 - `cloudfront:GetDistribution`, `cloudfront:ListDistributions` (read-only).
 
 It deliberately does **not** include `cloudfront:CreateInvalidation` —
@@ -81,17 +79,13 @@ CloudFront service only builds shareable URLs and reads distribution info).
 2. Open **Model access** and enable access for the Stability AI models
    FrameFlow uses:
 
-   | Purpose | Inference-profile ID (enter exactly this in AWS Settings) |
+   | Purpose | Model ID |
    |---|---|
-   | Remove background | `us.stability.stable-image-remove-background-v1:0` |
-   | Upscale (creative, default) | `us.stability.stable-creative-upscale-v1:0` |
-   | Upscale (conservative) | `us.stability.stable-conservative-upscale-v1:0` |
-   | Upscale (fast) | `us.stability.stable-fast-upscale-v1:0` |
-   | Inpaint / smart cutout | `us.stability.stable-image-inpaint-v1:0` |
-
-   Enter the `us.stability.*` inference-profile IDs, NOT the `stability.*`
-   foundation-model IDs — Bedrock in us-east-2 rejects foundation-model IDs
-   with "on-demand throughput isn't supported".
+   | Remove background | `stability.stable-image-remove-background-v1:0` |
+   | Upscale (conservative, default) | `stability.stable-conservative-upscale-v1:0` |
+   | Upscale (creative) | `stability.stable-creative-upscale-v1:0` |
+   | Upscale (fast) | `stability.stable-fast-upscale-v1:0` |
+   | Inpaint / smart cutout | `stability.stable-image-inpaint-v1:0` |
 
 3. **Verified finding for this project: Nova Canvas and Titan Image
    Generator are NOT listed in us-east-2.** Do not look for them and do
@@ -104,8 +98,8 @@ Bedrock calls use Bedrock Runtime `InvokeModel` (PNG in / PNG out) with
 
 ## 6. Rekognition
 
-No separate enablement step — `DetectLabels` works once the IAM policy
-(step 2) is attached. Smart cutout uses `DetectLabels` object instances,
+No separate enablement step — `DetectLabels` and `DetectObjects` work once
+the IAM policy (step 2) is attached. Smart cutout uses `DetectObjects`,
 takes the largest detected object bounding box as the mask region, then
 runs Bedrock background removal.
 

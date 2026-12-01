@@ -14,6 +14,17 @@ public interface IBedrockService
     /// Returns PNG bytes at exactly <paramref name="scale"/>x the input size.
     /// </summary>
     Task<byte[]> UpscaleAsync(byte[] pngBytes, int scale /* 2 or 4 */, CancellationToken ct = default);
+
+    /// <summary>
+    /// Repaints the white area of <paramref name="maskPngBytes"/> in
+    /// <paramref name="pngBytes"/> (white = repaint, black = keep), guided by
+    /// <paramref name="prompt"/> describing what to put there. An empty
+    /// prompt is allowed (the model fills the area from context). Returns PNG
+    /// bytes. NOTE: the project's IAM policy v4 does not currently allow the
+    /// inpaint model, so calls may fail with AccessDenied until the policy
+    /// grants bedrock:InvokeModel for it.
+    /// </summary>
+    Task<byte[]> InpaintAsync(byte[] pngBytes, byte[] maskPngBytes, string prompt, CancellationToken ct = default);
 }
 
 /// <summary>Rekognition label / object detection (us-east-2 only).</summary>

@@ -2,6 +2,7 @@ using System.Text;
 using System.Text.Json;
 using Amazon.BedrockRuntime;
 using Amazon.BedrockRuntime.Model;
+using Amazon.Runtime;
 using ImageMagick;
 
 namespace FrameFlow.AWS;
@@ -17,6 +18,9 @@ namespace FrameFlow.AWS;
 /// supported". The IAM policy must allow bedrock:InvokeModel on both the
 /// foundation-model ARNs and the inference-profile ARNs
 /// (arn:aws:bedrock:us-east-2:&lt;account&gt;:inference-profile/us.stability.*).
+/// Inpaint is the exception: the IAM policy (v4) does not yet allow
+/// us.stability.stable-image-inpaint-v1:0, so InpaintAsync fails with
+/// AccessDenied until that permission is added — see its error message.
 /// </summary>
 public class BedrockService : IBedrockService
 {
@@ -118,6 +122,91 @@ public class BedrockService : IBedrockService
                 AwsErrorHints.Bedrock("upscale the image", _settings, _settings.UpscaleModelId, ex),
                 ex);
         }
+    }
+
+    /// <inheritdoc/>
+    public async Task<byte[]> InpaintAsync(byte[] pngBytes, byte[] maskPngBytes, string prompt, CancellationToken ct = default)
+    {
+        // Validation runs BEFORE any client use, so bad arguments fail fast
+        // without ever touching the lazy Bedrock client.
+        if (pngBytes is null || pngBytes.Length == 0)
+            throw new ArgumentException("Provide the PNG image bytes to inpaint.", nameof(pngBytes));
+        if (maskPngBytes is null || maskPngBytes.Length == 0)
+            throw new ArgumentException("Provide the PNG mask bytes (white = repaint, black = keep).", nameof(maskPngBytes));
+
+        try
+        {
+            var requestJson = BuildInpaintRequestJson(pngBytes, maskPngBytes, prompt);
+
+            return await InvokeModelAsync(_settings.InpaintModelId, requestJson, ct)
+                .ConfigureAwait(false);
+        }
+        catch (AwsServiceException)
+        {
+            throw;
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            // The project's IAM policy v4 does NOT allow the inpaint model,
+            // so the expected failure right now is AccessDenied — say so
+            // plainly, so the user knows it is a permissions issue, not a bug.
+            throw new AwsServiceException(
+                IsAccessDenied(ex)
+                    ? "Couldn't inpaint the image. Bedrock model access / IAM permission for the inpaint model may be missing — the current IAM policy does not allow bedrock:InvokeModel for the inpaint model (us.stability.stable-image-inpaint-v1:0). Add that permission to the policy and try again."
+                    : "Couldn't inpaint the image. The image service is busy or unavailable — try again in a moment.",
+                ex);
+        }
+    }
+
+    /// <summary>
+    /// Builds the request JSON for Stability stable-image-inpaint-v1:0 via
+    /// Bedrock: the source image and mask as base64 PNG, the output format,
+    /// and the prompt — omitted entirely when it is null or whitespace, since
+    /// an empty prompt string can fail request validation (same rule as
+    /// <see cref="UpscaleAsync"/>).
+    /// Public (not internal) so the test project can call it: there is no
+    /// InternalsVisibleTo in this solution.
+    /// </summary>
+    public static string BuildInpaintRequestJson(byte[] pngBytes, byte[] maskPngBytes, string? prompt)
+    {
+        if (pngBytes is null || pngBytes.Length == 0)
+            throw new ArgumentException("Provide the PNG image bytes to inpaint.", nameof(pngBytes));
+        if (maskPngBytes is null || maskPngBytes.Length == 0)
+            throw new ArgumentException("Provide the PNG mask bytes (white = repaint, black = keep).", nameof(maskPngBytes));
+
+        var fields = new Dictionary<string, string>
+        {
+            ["image"] = Convert.ToBase64String(pngBytes),
+            ["mask_image"] = Convert.ToBase64String(maskPngBytes),
+            ["output_format"] = "png",
+        };
+        if (!string.IsNullOrWhiteSpace(prompt))
+            fields["prompt"] = prompt;
+
+        return JsonSerializer.Serialize(fields);
+    }
+
+    /// <summary>
+    /// True when <paramref name="ex"/> looks like a Bedrock/IAM access-denied
+    /// failure (missing bedrock:InvokeModel permission for the model).
+    /// Checks both the AWS error code and the message text: Bedrock surfaces
+    /// the denial as AccessDeniedException, but the exact code varies.
+    /// </summary>
+    private static bool IsAccessDenied(Exception ex)
+    {
+        if (ex is AmazonServiceException serviceEx)
+        {
+            var code = serviceEx.ErrorCode ?? string.Empty;
+            if (code.Contains("AccessDenied", StringComparison.OrdinalIgnoreCase)
+                || code.Equals("UnauthorizedException", StringComparison.OrdinalIgnoreCase))
+                return true;
+        }
+
+        return ex.Message.Contains("AccessDenied", StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>

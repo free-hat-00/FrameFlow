@@ -31,6 +31,9 @@ public class AwsSettings
     /// <summary>Bedrock model for background removal. MUST be an inference-profile ID (us.stability.*).</summary>
     public string RemoveBackgroundModelId { get; set; } = "us.stability.stable-image-remove-background-v1:0";
 
+    /// <summary>Bedrock model for inpainting (repaint a masked area). MUST be an inference-profile ID (us.stability.*). NOTE: the project's IAM policy v4 does not currently allow this model — calls fail with AccessDenied until the policy grants bedrock:InvokeModel for it.</summary>
+    public string InpaintModelId { get; set; } = "us.stability.stable-image-inpaint-v1:0";
+
     /// <summary>Whether the library auto-syncs to S3.</summary>
     public bool AutoSyncEnabled { get; set; } = false;
 

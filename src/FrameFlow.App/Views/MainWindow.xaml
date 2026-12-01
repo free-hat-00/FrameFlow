@@ -5,14 +5,84 @@
         xmlns:views="clr-namespace:FrameFlow.App.Views"
         Title="{Binding DocumentTitle}"
         Icon="pack://application:,,,/Assets/frameflow-icon.png"
-        Width="1280" Height="820"
-        MinWidth="900" MinHeight="600"
+        Width="1400" Height="900"
+        MinWidth="1000" MinHeight="650"
+        Background="#0D0F12"
+        ShowTitleBar="False"
         AllowDrop="True"
         Drop="MainWindow_Drop"
         DragOver="MainWindow_DragOver"
         Loaded="MainWindow_Loaded">
     <controls:MetroWindow.Resources>
         <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+        <!-- Checkerboard transparency background for the canvas -->
+        <DrawingBrush x:Key="CheckerboardBrush" TileMode="Tile" Viewport="0,0,24,24" ViewportUnits="Absolute">
+            <DrawingBrush.Drawing>
+                <DrawingGroup>
+                    <GeometryDrawing Brush="#23262C">
+                        <GeometryDrawing.Geometry>
+                            <RectangleGeometry Rect="0,0,24,24" />
+                        </GeometryDrawing.Geometry>
+                    </GeometryDrawing>
+                    <GeometryDrawing Brush="#191C20">
+                        <GeometryDrawing.Geometry>
+                            <GeometryGroup>
+                                <RectangleGeometry Rect="0,0,12,12" />
+                                <RectangleGeometry Rect="12,12,12,12" />
+                            </GeometryGroup>
+                        </GeometryDrawing.Geometry>
+                    </GeometryDrawing>
+                </DrawingGroup>
+            </DrawingBrush.Drawing>
+        </DrawingBrush>
+        <LinearGradientBrush x:Key="PlayGradient" StartPoint="0,0" EndPoint="1,0">
+            <GradientStop Color="#00C8E5" Offset="0" />
+            <GradientStop Color="#0090C8" Offset="1" />
+        </LinearGradientBrush>
+        <LinearGradientBrush x:Key="ExportGradient" StartPoint="0,0" EndPoint="1,0">
+            <GradientStop Color="#C8F542" Offset="0" />
+            <GradientStop Color="#8FD400" Offset="1" />
+        </LinearGradientBrush>
+        <LinearGradientBrush x:Key="TitleBarLine" StartPoint="0,0" EndPoint="1,0">
+            <GradientStop Color="#00E5FF" Offset="0" />
+            <GradientStop Color="#7C5CFF" Offset="0.5" />
+            <GradientStop Color="#C8F542" Offset="1" />
+        </LinearGradientBrush>
+        <Style x:Key="ToolRailButton" TargetType="ToggleButton">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="#E8EAED" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="6,10" />
+            <Setter Property="Margin" Value="4,2" />
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+            <Style.Triggers>
+                <Trigger Property="IsChecked" Value="True">
+                    <Setter Property="Background">
+                        <Setter.Value>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="#7C5CFF" Offset="0" />
+                                <GradientStop Color="#00A8E8" Offset="1" />
+                            </LinearGradientBrush>
+                        </Setter.Value>
+                    </Setter>
+                    <Setter Property="Foreground" Value="White" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="TitleBarButton" TargetType="Button">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="#C7CCD6" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Width" Value="44" />
+            <Setter Property="Height" Value="40" />
+            <Setter Property="FontSize" Value="14" />
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#23262C" />
+                    <Setter Property="Foreground" Value="White" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
     </controls:MetroWindow.Resources>
     <controls:MetroWindow.InputBindings>
         <KeyBinding Key="Space" Command="{Binding PlayPauseToggleCommand}" />
@@ -24,104 +94,219 @@
         <KeyBinding Key="E" Modifiers="Control" Command="{Binding ExportCommand}" />
     </controls:MetroWindow.InputBindings>
 
-    <Grid>
+    <Grid Background="#0D0F12">
         <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
+            <RowDefinition Height="40" />
+            <RowDefinition Height="2" />
+            <RowDefinition Height="48" />
             <RowDefinition Height="*" />
-            <RowDefinition Height="150" />
+            <RowDefinition Height="170" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="270" />
+            <ColumnDefinition Width="104" />
+            <ColumnDefinition Width="Auto" />
             <ColumnDefinition Width="*" />
             <ColumnDefinition Width="300" />
         </Grid.ColumnDefinitions>
 
-        <!-- Top menu -->
-        <Menu Grid.Row="0" Grid.ColumnSpan="3">
-            <MenuItem Header="_File">
-                <MenuItem Header="_Open…" Command="{Binding OpenFileCommand}" InputGestureText="Ctrl+O" />
-                <MenuItem Header="_Save" Command="{Binding SaveCommand}" InputGestureText="Ctrl+S" />
-                <MenuItem Header="Save _As…" Command="{Binding SaveAsCommand}" />
-                <MenuItem Header="_Export…" Command="{Binding ExportCommand}" InputGestureText="Ctrl+E" />
-                <Separator />
-                <MenuItem Header="Import image _sequence…" Command="{Binding ImportImageSequenceCommand}" />
-                <MenuItem Header="Import _video…" Command="{Binding ImportVideoCommand}" />
-                <Separator />
-                <MenuItem Header="_Recent Files" ItemsSource="{Binding RecentFiles}">
-                    <MenuItem.ItemContainerStyle>
-                        <Style TargetType="MenuItem">
-                            <Setter Property="Header" Value="{Binding}" />
-                            <Setter Property="Command" Value="{Binding DataContext.OpenRecentCommand, RelativeSource={RelativeSource AncestorType=controls:MetroWindow}}" />
-                            <Setter Property="CommandParameter" Value="{Binding}" />
-                        </Style>
-                    </MenuItem.ItemContainerStyle>
-                </MenuItem>
-                <Separator />
-                <MenuItem Header="E_xit" Command="{Binding ExitCommand}" />
-            </MenuItem>
-            <MenuItem Header="_Edit">
-                <MenuItem Header="_Undo" Command="{Binding UndoCommand}" InputGestureText="Ctrl+Z" />
-                <MenuItem Header="_Redo" Command="{Binding RedoCommand}" InputGestureText="Ctrl+Y" />
-            </MenuItem>
-            <MenuItem Header="_View">
-                <MenuItem Header="Zoom _Fit" Command="{Binding ZoomFitCommand}" />
-                <MenuItem Header="Zoom _100%" Command="{Binding Zoom100Command}" />
-                <MenuItem Header="Zoom _200%" Command="{Binding Zoom200Command}" />
-            </MenuItem>
-            <MenuItem Header="_AWS">
-                <MenuItem Header="_Settings…" Command="{Binding OpenAwsSettingsCommand}" />
-                <MenuItem Header="_Upload current file to S3" Command="{Binding UploadToS3Command}" />
-            </MenuItem>
-        </Menu>
+        <!-- Brand / title bar -->
+        <Grid Grid.Row="0" Grid.ColumnSpan="4" Background="#0D0F12"
+              MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,0,0">
+                <Image Source="pack://application:,,,/Assets/frameflow-icon.png" Width="26" Height="26" />
+                <TextBlock Text="FrameFlow" FontSize="19" FontWeight="Bold" Foreground="White"
+                           VerticalAlignment="Center" Margin="8,0,0,0" />
+            </StackPanel>
+            <Border Grid.Column="1" Width="1" Background="#2A2F37" Margin="12,8,4,8" />
+            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                <Menu Background="Transparent" VerticalAlignment="Center">
+                    <MenuItem Header="_File">
+                        <MenuItem Header="_Open…" Command="{Binding OpenFileCommand}" InputGestureText="Ctrl+O" />
+                        <MenuItem Header="_Save" Command="{Binding SaveCommand}" InputGestureText="Ctrl+S" />
+                        <MenuItem Header="Save _As…" Command="{Binding SaveAsCommand}" />
+                        <MenuItem Header="_Export…" Command="{Binding ExportCommand}" InputGestureText="Ctrl+E" />
+                        <MenuItem Header="Export _GIF" Command="{Binding ExportGifCommand}" />
+                        <Separator />
+                        <MenuItem Header="Import image _sequence…" Command="{Binding ImportImageSequenceCommand}" />
+                        <MenuItem Header="Import _video…" Command="{Binding ImportVideoCommand}" />
+                        <Separator />
+                        <MenuItem Header="_Recent Files" ItemsSource="{Binding RecentFiles}">
+                            <MenuItem.ItemContainerStyle>
+                                <Style TargetType="MenuItem">
+                                    <Setter Property="Header" Value="{Binding}" />
+                                    <Setter Property="Command" Value="{Binding DataContext.OpenRecentCommand, RelativeSource={RelativeSource AncestorType=controls:MetroWindow}}" />
+                                    <Setter Property="CommandParameter" Value="{Binding}" />
+                                </Style>
+                            </MenuItem.ItemContainerStyle>
+                        </MenuItem>
+                        <Separator />
+                        <MenuItem Header="E_xit" Command="{Binding ExitCommand}" />
+                    </MenuItem>
+                    <MenuItem Header="_Edit">
+                        <MenuItem Header="_Undo" Command="{Binding UndoCommand}" InputGestureText="Ctrl+Z" />
+                        <MenuItem Header="_Redo" Command="{Binding RedoCommand}" InputGestureText="Ctrl+Y" />
+                    </MenuItem>
+                    <MenuItem Header="_Frame">
+                        <MenuItem Header="_Add Frame" Command="{Binding AddFrameCommand}" />
+                        <MenuItem Header="_Duplicate Frame" Command="{Binding DuplicateFrameCommand}" CommandParameter="{Binding SelectedFrameIndex}" />
+                        <MenuItem Header="_Delete Frame" Command="{Binding DeleteFrameCommand}" CommandParameter="{Binding SelectedFrameIndex}" />
+                    </MenuItem>
+                    <MenuItem Header="_Animation">
+                        <MenuItem Header="_Play" Command="{Binding PlayCommand}" />
+                        <MenuItem Header="_Pause" Command="{Binding PauseCommand}" />
+                        <MenuItem Header="_Stop" Command="{Binding StopCommand}" />
+                        <MenuItem Header="Pre_view" Command="{Binding PreviewCommand}" />
+                        <Separator />
+                        <MenuItem Header="_Loop" Command="{Binding SetLoopModeCommand}" CommandParameter="Loop" />
+                        <MenuItem Header="Play _Once" Command="{Binding SetLoopModeCommand}" CommandParameter="Once" />
+                        <MenuItem Header="_Ping-pong" Command="{Binding SetLoopModeCommand}" CommandParameter="PingPong" />
+                    </MenuItem>
+                    <MenuItem Header="_View">
+                        <MenuItem Header="Zoom _Fit" Command="{Binding ZoomFitCommand}" />
+                        <MenuItem Header="Zoom _100%" Command="{Binding Zoom100Command}" />
+                        <MenuItem Header="Zoom _200%" Command="{Binding Zoom200Command}" />
+                        <Separator />
+                        <MenuItem Header="_Library panel" Command="{Binding ToggleLibraryCommand}" />
+                    </MenuItem>
+                    <MenuItem Header="_Help">
+                        <MenuItem Header="_About FrameFlow" Command="{Binding AboutCommand}" />
+                    </MenuItem>
+                    <MenuItem Header="_AWS">
+                        <MenuItem Header="_Settings…" Command="{Binding OpenAwsSettingsCommand}" />
+                        <MenuItem Header="_Upload current file to S3" Command="{Binding UploadToS3Command}" />
+                    </MenuItem>
+                </Menu>
+                <Border Width="1" Background="#2A2F37" Margin="12,8,12,8" />
+                <TextBlock Text="{Binding FileNameText}" Foreground="White" FontSize="14"
+                           VerticalAlignment="Center" />
+                <Ellipse Width="8" Height="8" Fill="#00B8D4" Margin="8,0,0,0" VerticalAlignment="Center"
+                         Visibility="{Binding HasDocument, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                <TextBlock Text="{Binding FrameCountText}" Foreground="#C7CCD6" FontSize="13"
+                           VerticalAlignment="Center" Margin="8,0,0,0" />
+            </StackPanel>
+            <StackPanel Grid.Column="3" Orientation="Horizontal">
+                <Button Content="—" Style="{StaticResource TitleBarButton}" Click="MinimizeButton_Click" />
+                <Button Content="▢" Style="{StaticResource TitleBarButton}" Click="MaximizeButton_Click" />
+                <Button Content="✕" Style="{StaticResource TitleBarButton}" Click="CloseButton_Click" />
+            </StackPanel>
+        </Grid>
+        <Rectangle Grid.Row="1" Grid.ColumnSpan="4" Fill="{StaticResource TitleBarLine}" />
 
-        <!-- Left: Library + S3 -->
-        <views:LibraryPanel Grid.Row="1" Grid.Column="0" DataContext="{Binding Library}" />
+        <!-- Transport toolbar -->
+        <Grid Grid.Row="2" Grid.ColumnSpan="4" Background="#12151A">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,0,0">
+                <Button Command="{Binding PlayPauseToggleCommand}" Background="{StaticResource PlayGradient}"
+                        Foreground="White" FontSize="15" Width="52" Height="34" Margin="0,0,4,0">
+                    <TextBlock Text="▶" HorizontalAlignment="Center" />
+                </Button>
+                <Button Content="⏸" Command="{Binding PauseCommand}" Width="40" Height="34" Margin="0,0,4,0" />
+                <Button Content="⏮" Command="{Binding StepBackCommand}" Width="40" Height="34" Margin="0,0,4,0" />
+                <Button Content="⏭" Command="{Binding StepForwardCommand}" Width="40" Height="34" Margin="0,0,8,0" />
+                <Border Width="1" Background="#2A2F37" Margin="0,8,8,8" />
+                <TextBlock Text="{Binding FrameCounterText}" Foreground="White" FontSize="14"
+                           VerticalAlignment="Center" Margin="0,0,8,0" />
+                <Border Width="1" Background="#2A2F37" Margin="0,8,8,8" />
+                <ComboBox ItemsSource="{Binding LoopModes}" SelectedItem="{Binding LoopMode}"
+                          Width="108" Height="30" VerticalAlignment="Center" Margin="0,0,8,0" />
+                <Border Width="1" Background="#2A2F37" Margin="0,8,8,8" />
+                <ComboBox ItemsSource="{Binding ZoomOptions}" SelectedItem="{Binding SelectedZoomOption}"
+                          Width="88" Height="30" VerticalAlignment="Center" Margin="0,0,8,0" />
+                <Border Width="1" Background="#2A2F37" Margin="0,8,8,8" />
+                <ComboBox ItemsSource="{Binding FpsOptions}" SelectedItem="{Binding SelectedFps}"
+                          Width="88" Height="30" VerticalAlignment="Center" ToolTip="Set frame rate for all frames">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock><Run Text="{Binding Mode=OneWay}" /><Run Text=" fps" /></TextBlock>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+                <TextBlock Text="{Binding FpsText}" Foreground="#8A919C" FontSize="12"
+                           VerticalAlignment="Center" Margin="8,0,0,0" ToolTip="Actual frame rate from frame delays" />
+            </StackPanel>
+            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,10,0">
+                <Button Content="🖼  Preview" Command="{Binding PreviewCommand}" Height="34" Margin="0,0,8,0" />
+                <Button Content="⬆  Export GIF" Command="{Binding ExportGifCommand}"
+                        Background="{StaticResource ExportGradient}" Foreground="#12200A"
+                        FontWeight="Bold" Height="34" Padding="14,0" />
+            </StackPanel>
+        </Grid>
 
-        <!-- Center: canvas + playback -->
-        <Grid Grid.Row="1" Grid.Column="1">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="*" />
-                <RowDefinition Height="Auto" />
-            </Grid.RowDefinitions>
-            <ScrollViewer Grid.Row="0" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
-                          Background="#111111">
+        <!-- Left tool rail -->
+        <StackPanel Grid.Row="3" Grid.Column="0" Background="#12151A" Margin="0,0,0,0">
+            <ToggleButton Content="➤  Select" Style="{StaticResource ToolRailButton}"
+                          IsChecked="{Binding IsSelectTool, Mode=OneWay}"
+                          Command="{Binding SetToolCommand}" CommandParameter="Select" />
+            <ToggleButton Content="⬜  Crop" Style="{StaticResource ToolRailButton}"
+                          IsChecked="{Binding IsCropTool, Mode=OneWay}"
+                          Command="{Binding SetToolCommand}" CommandParameter="Crop" />
+            <ToggleButton Content="✎  Draw" Style="{StaticResource ToolRailButton}"
+                          IsChecked="{Binding IsDrawTool, Mode=OneWay}"
+                          Command="{Binding SetToolCommand}" CommandParameter="Draw" />
+            <ToggleButton Content="T  Text" Style="{StaticResource ToolRailButton}"
+                          IsChecked="{Binding IsTextTool, Mode=OneWay}"
+                          Command="{Binding SetToolCommand}" CommandParameter="Text" />
+            <ToggleButton Content="▣  Mask" Style="{StaticResource ToolRailButton}"
+                          IsChecked="{Binding IsMaskTool, Mode=OneWay}"
+                          Command="{Binding SetToolCommand}" CommandParameter="Mask" />
+            <Border Height="1" Background="#2A2F37" Margin="8,10" />
+            <Button Content="▦ Library" Command="{Binding ToggleLibraryCommand}"
+                    Background="Transparent" Foreground="#E8EAED" BorderThickness="0"
+                    HorizontalContentAlignment="Left" Padding="6,10" Margin="4,2" />
+            <Button Content="☁ AWS" Command="{Binding OpenAwsSettingsCommand}"
+                    Background="Transparent" Foreground="#E8EAED" BorderThickness="0"
+                    HorizontalContentAlignment="Left" Padding="6,10" Margin="4,2" />
+            <Border Height="1" Background="#2A2F37" Margin="8,10" />
+            <Button Content="↩ Undo" Command="{Binding UndoCommand}"
+                    Background="Transparent" Foreground="#E8EAED" BorderThickness="0"
+                    HorizontalContentAlignment="Left" Padding="6,8" Margin="4,2" />
+            <Button Content="↪ Redo" Command="{Binding RedoCommand}"
+                    Background="Transparent" Foreground="#E8EAED" BorderThickness="0"
+                    HorizontalContentAlignment="Left" Padding="6,8" Margin="4,2" />
+        </StackPanel>
+
+        <!-- Library (collapsible) -->
+        <views:LibraryPanel Grid.Row="3" Grid.Column="1" DataContext="{Binding Library}" Width="270"
+                            Visibility="{Binding DataContext.LibraryVisible, RelativeSource={RelativeSource AncestorType=controls:MetroWindow}, Converter={StaticResource BooleanToVisibilityConverter}}" />
+
+        <!-- Center canvas -->
+        <ScrollViewer Grid.Row="3" Grid.Column="2" x:Name="CanvasScroll"
+                      HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
+                      Background="{StaticResource CheckerboardBrush}">
+            <Grid x:Name="CanvasHost"
+                  MouseLeftButtonDown="CanvasHost_MouseLeftButtonDown"
+                  MouseLeftButtonUp="CanvasHost_MouseLeftButtonUp"
+                  MouseMove="CanvasHost_MouseMove"
+                  MouseWheel="CanvasHost_MouseWheel">
                 <Image Source="{Binding CurrentFrameImage}" Stretch="None"
                        Width="{Binding ZoomedWidth}" Height="{Binding ZoomedHeight}"
                        RenderOptions.BitmapScalingMode="HighQuality" />
-            </ScrollViewer>
-            <Border Grid.Row="1" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource MahApps.Brushes.Accent3}">
-                <StackPanel Orientation="Horizontal" Margin="8,6" VerticalAlignment="Center">
-                    <Button Content="▶ Play" Command="{Binding PlayCommand}" Margin="0,0,4,0" />
-                    <Button Content="⏸ Pause" Command="{Binding PauseCommand}" Margin="0,0,4,0" />
-                    <Button Content="⏹ Stop" Command="{Binding StopCommand}" Margin="0,0,4,0" />
-                    <Button Content="◀ Step" Command="{Binding StepBackCommand}" Margin="0,0,4,0" />
-                    <Button Content="Step ▶" Command="{Binding StepForwardCommand}" Margin="0,0,12,0" />
-                    <TextBlock Text="Speed:" VerticalAlignment="Center" Margin="0,0,4,0" />
-                    <ComboBox ItemsSource="{Binding SpeedOptions}" SelectedItem="{Binding PlaybackSpeed}"
-                              Width="70" Margin="0,0,12,0" />
-                    <TextBlock Text="{Binding LoopCountText}" VerticalAlignment="Center" Margin="0,0,12,0" />
-                    <TextBlock Text="Zoom:" VerticalAlignment="Center" Margin="0,0,4,0" />
-                    <TextBlock Text="{Binding ZoomMode, StringFormat=Zoom: {0}}" VerticalAlignment="Center" Margin="0,0,4,0" />
-                    <Button Content="Fit" Command="{Binding ZoomFitCommand}" Margin="0,0,4,0" />
-                    <Button Content="100%" Command="{Binding Zoom100Command}" Margin="0,0,4,0" />
-                    <Button Content="200%" Command="{Binding Zoom200Command}" Margin="0,0,4,0" />
-                    <TextBox Text="{Binding CustomZoomPercent, UpdateSourceTrigger=PropertyChanged}" Width="50" Margin="0,0,4,0" />
-                    <Button Content="Apply" Command="{Binding ZoomCustomCommand}" />
-                </StackPanel>
-            </Border>
-        </Grid>
+                <Canvas x:Name="SelectionCanvas" IsHitTestVisible="False"
+                        Width="{Binding ZoomedWidth}" Height="{Binding ZoomedHeight}" />
+            </Grid>
+        </ScrollViewer>
 
-        <!-- Right: Properties / Metadata -->
-        <views:MetadataPanel Grid.Row="1" Grid.Column="2" DataContext="{Binding}" />
+        <!-- Right panel: Transform + AI Tools -->
+        <views:RightPanel Grid.Row="3" Grid.Column="3" DataContext="{Binding}" />
 
         <!-- Bottom: Timeline -->
-        <views:TimelinePanel Grid.Row="2" Grid.ColumnSpan="3" DataContext="{Binding Timeline}" />
+        <views:TimelinePanel Grid.Row="4" Grid.ColumnSpan="4" DataContext="{Binding Timeline}" />
 
         <!-- Status bar -->
-        <StatusBar Grid.Row="3" Grid.ColumnSpan="3">
+        <StatusBar Grid.Row="5" Grid.ColumnSpan="4" Background="#12151A">
             <StatusBarItem>
-                <TextBlock Text="{Binding StatusMessage}" />
+                <TextBlock Text="{Binding StatusMessage}" Foreground="#C7CCD6" />
             </StatusBarItem>
             <StatusBarItem HorizontalAlignment="Right">
                 <ProgressBar Value="{Binding ProgressValue}" Width="180" Height="12"

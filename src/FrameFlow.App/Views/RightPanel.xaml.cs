@@ -2,9 +2,9 @@ using System.Windows.Controls;
 
 namespace FrameFlow.App.Views;
 
-public partial class MetadataPanel : UserControl
+public partial class RightPanel : UserControl
 {
-    public MetadataPanel()
+    public RightPanel()
     {
         InitializeComponent();
     }
